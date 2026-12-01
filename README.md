@@ -79,12 +79,29 @@ Raspberry Pi 5
 
 ## Result Screenshots
 
-대표 결과 화면은 `images/` 디렉터리에 정리할 예정입니다.
+### PX4 ROS 2 Topics
 
-- PX4 `/fmu/out` topic list
-- custom `px4_subscriber` 실행 결과
-- `/fmu/in/trajectory_setpoint` DDS endpoint 확인
-- RealSense D455 depth stream publish rate
+ROS 2에서 PX4의 `/fmu/out` 토픽이 정상적으로 생성되는 것을 확인했습니다.
+
+![PX4 FMU out topics](Images/01_px4_fmu_out_topics.png)
+
+### Custom PX4 Subscriber
+
+직접 작성한 ROS 2 subscriber에서 attitude, local position, vehicle status를 실시간으로 수신했습니다.
+
+![Custom ROS 2 PX4 subscriber](Images/02_custom_ros2_px4_subscriber.png)
+
+### Offboard Message Endpoint
+
+`/fmu/in/trajectory_setpoint`에서 ROS 2 publisher와 PX4 DDS subscriber endpoint가 모두 생성된 것을 확인했습니다.
+
+![Trajectory setpoint endpoint](Images/03_trajectory_setpoint_endpoint.png.png)
+
+### RealSense D455 Depth Stream
+
+D455 depth topic이 약 28 Hz로 지속적으로 publish되는 것을 확인했습니다.
+
+![RealSense D455 depth stream](Images/04_realsense_d455_depth_hz.png)
 
 ## Goal
 
