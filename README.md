@@ -95,7 +95,7 @@ ROS 2에서 PX4의 `/fmu/out` 토픽이 정상적으로 생성되는 것을 확�
 
 `/fmu/in/trajectory_setpoint`에서 ROS 2 publisher와 PX4 DDS subscriber endpoint가 모두 생성된 것을 확인했습니다.
 
-![Trajectory setpoint endpoint](Images/03_trajectory_setpoint_endpoint.png.png)
+![Trajectory setpoint endpoint](Images/03_trajectory_setpoint_endpoint.png)
 
 ### RealSense D455 Depth Stream
 
