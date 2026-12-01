@@ -51,6 +51,10 @@ ROS 2의 `offboard_test` node가 publisher로 존재하고, PX4 uXRCE-DDS 쪽 su
 
 `/fmu/in/offboard_control_mode` 역시 동일한 방식으로 publisher/subscriber endpoint를 확인했다.
 
+실제 endpoint 확인 결과:
+
+![Trajectory setpoint DDS endpoint](../Images/03_trajectory_setpoint_endpoint.png.png)
+
 ## 4. 검증된 제어 경로
 
 ```text
