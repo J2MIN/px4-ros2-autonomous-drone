@@ -53,7 +53,7 @@ ROS 2의 `offboard_test` node가 publisher로 존재하고, PX4 uXRCE-DDS 쪽 su
 
 실제 endpoint 확인 결과:
 
-![Trajectory setpoint DDS endpoint](../Images/03_trajectory_setpoint_endpoint.png.png)
+![Trajectory setpoint DDS endpoint](../Images/03_trajectory_setpoint_endpoint.png)
 
 ## 4. 검증된 제어 경로
 
