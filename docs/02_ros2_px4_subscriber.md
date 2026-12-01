@@ -60,7 +60,7 @@ Nav state: 4, Arming state: 1
 
 실제 실행 결과:
 
-![Custom ROS 2 PX4 subscriber](../Images/02_custom_ros2_px4_subscriber.png)
+![Custom ROS 2 PX4 subscriber](../images/02_custom_ros2_px4_subscriber.png)
 
 ## 6. 결과
 
