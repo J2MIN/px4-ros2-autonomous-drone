@@ -4,7 +4,7 @@ PX4 and ROS 2 based autonomous drone development using Pixhawk 5X and Raspberry 
 
 Pixhawk 5X와 Raspberry Pi 5를 기반으로 ROS 2 환경에서 자율비행 기능을 개발하는 프로젝트입니다.
 
-현재 Pixhawk와 Raspberry Pi 사이의 UART 통신, uXRCE-DDS 연결, ROS 2에서 PX4 토픽 송수신 환경 구성을 완료했습니다.
+현재 Pixhawk와 Raspberry Pi 사이의 UART 통신, uXRCE-DDS 연결, ROS 2에서 PX4 상태 데이터 수신, custom ROS 2 subscriber, Offboard 제어 메시지 publish 경로까지 검증했습니다. Intel RealSense D455의 ROS 2 depth stream도 확인했으며, Velodyne LiDAR는 기존 설정을 복구해 재검증하는 단계입니다.
 
 ## System Architecture
 
@@ -22,7 +22,13 @@ Raspberry Pi 5
     │
     └── ROS 2 Jazzy
           │
-          └── px4_msgs
+          ├── px4_msgs
+          ├── px4_ros2_interface
+          │     ├── PX4 state subscriber
+          │     └── Offboard setpoint publisher
+          │
+          ├── Intel RealSense D455
+          └── Velodyne LiDAR
 ```
 
 ## Hardware
@@ -30,11 +36,8 @@ Raspberry Pi 5
 - Pixhawk 5X
 - Raspberry Pi 5
 - USB-to-TTL adapter
-
-### Planned Sensors
-
 - Intel RealSense D455
-- LiDAR
+- Velodyne LiDAR
 
 ## Software
 
@@ -50,20 +53,39 @@ Raspberry Pi 5
 - [x] Pixhawk TELEM2와 Raspberry Pi UART 연결
 - [x] MAVLink 통신 확인
 - [x] uXRCE-DDS 통신 구성
-- [x] ROS 2에서 PX4 토픽 확인
-- [x] px4_msgs workspace 구성 및 데이터 수신 확인
-- [ ] ROS 2 Offboard Control
-- [ ] RealSense D455 연동
-- [ ] LiDAR 연동
+- [x] ROS 2에서 PX4 `/fmu/in`, `/fmu/out` 토픽 확인
+- [x] px4_msgs workspace 구성 및 PX4 데이터 수신
+- [x] custom ROS 2 subscriber 구현
+- [x] PX4 상태 데이터 실시간 수신
+- [x] OffboardControlMode publish
+- [x] TrajectorySetpoint publish
+- [x] ROS 2 → PX4 DDS endpoint 확인
+- [x] RealSense D455 ROS 2 depth stream 확인
+- [ ] Velodyne LiDAR 기존 설정 복구 및 ROS 2 재검증
+- [ ] 실제 Offboard mode 전환 및 비행 제어
+- [ ] VIO 기반 위치 추정
 - [ ] 장애물 회피
 - [ ] 카메라 기반 객체 추적
 
+> 현재 Offboard 단계는 ROS 2에서 제어 메시지를 publish하고 PX4 측 DDS subscriber endpoint가 생성되는 것까지 검증한 상태입니다. 실제 Arm, Offboard mode 전환 및 비행은 아직 수행하지 않았습니다.
+
 ## Development Log
 
-개발 과정과 트러블슈팅 내용은 docs/ 디렉터리에 정리하고 있습니다.
+개발 과정과 트러블슈팅 내용은 `docs/` 디렉터리에 정리하고 있습니다.
 
-- [Pixhawk 5X와 Raspberry Pi 5 ROS 2 연결](docs/01_px4_rpi_ros2_setup.md)
+- [01. Pixhawk 5X와 Raspberry Pi 5 ROS 2 연결](docs/01_px4_rpi_ros2_setup.md)
+- [02. Custom ROS 2 PX4 Subscriber](docs/02_ros2_px4_subscriber.md)
+- [03. Offboard Message Path Test](docs/03_offboard_message_test.md)
+
+## Result Screenshots
+
+대표 결과 화면은 `images/` 디렉터리에 정리할 예정입니다.
+
+- PX4 `/fmu/out` topic list
+- custom `px4_subscriber` 실행 결과
+- `/fmu/in/trajectory_setpoint` DDS endpoint 확인
+- RealSense D455 depth stream publish rate
 
 ## Goal
 
-ROS 2에서 카메라와 LiDAR 데이터를 처리하고, PX4 Offboard Control을 이용해 장애물 회피 및 객체 추적 기반 자율비행 기능을 구현하는 것을 목표로 합니다.
+ROS 2에서 카메라와 LiDAR 데이터를 처리하고, PX4 Offboard Control과 결합하여 장애물 회피 및 객체 추적 기반 자율비행 기능을 구현하는 것을 목표로 합니다.
