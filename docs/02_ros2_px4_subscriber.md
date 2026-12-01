@@ -58,6 +58,10 @@ Local Position x=0.10, y=1.22, z=-1.91
 Nav state: 4, Arming state: 1
 ```
 
+실제 실행 결과:
+
+![Custom ROS 2 PX4 subscriber](../Images/02_custom_ros2_px4_subscriber.png)
+
 ## 6. 결과
 
 이 단계에서 다음을 확인했다.
