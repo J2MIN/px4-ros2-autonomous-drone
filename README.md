@@ -4,6 +4,10 @@ PX4 and ROS 2 based autonomous drone development using Pixhawk 5X and Raspberry 
 
 Pixhawk 5X와 Raspberry Pi 5를 기반으로 ROS 2 환경에서 자율비행 기능을 개발하는 프로젝트입니다.
 
+<p align="center">
+  <img src="images/05_drone_overview.jpg" width="700" alt="Autonomous drone platform">
+</p>
+
 현재 Pixhawk와 Raspberry Pi 사이의 UART 통신, uXRCE-DDS 연결, ROS 2에서 PX4 상태 데이터 수신, custom ROS 2 subscriber, Offboard 제어 메시지 publish 경로까지 검증했습니다. Intel RealSense D455의 ROS 2 depth stream도 확인했으며, Velodyne LiDAR는 기존 설정을 복구해 재검증하는 단계입니다.
 
 ## System Architecture
@@ -38,6 +42,22 @@ Raspberry Pi 5
 - USB-to-TTL adapter
 - Intel RealSense D455
 - Velodyne LiDAR
+
+### Companion Computer & Flight Controller
+
+Raspberry Pi 5를 companion computer로 사용하고 Pixhawk 5X의 TELEM2와 USB-to-TTL을 통해 연결했습니다.
+
+<p align="center">
+  <img src="images/06_companion_computer_setup.jpg" width="600" alt="Raspberry Pi 5 and Pixhawk setup">
+</p>
+
+### Sensor Payload
+
+카메라와 LiDAR를 포함한 센서 payload를 기체 하부에 구성해 VIO, 장애물 회피, 객체 추적 기반 자율비행으로 확장하고 있습니다.
+
+<p align="center">
+  <img src="images/07_sensor_payload.jpg" width="600" alt="Drone sensor payload">
+</p>
 
 ## Software
 
