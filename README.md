@@ -148,3 +148,17 @@ D455 depth topic이 약 28 Hz로 지속적으로 publish되는 것을 확인했�
 운영자 승인 기반의 차량 중심 자율비행 및 멀티센서 데이터 수집 시스템을 검증하고, 센서 동시 처리 성능과 비행 안정성을 개선하는 것을 목표로 합니다.
 
 최신 개발 기록: [Vertex development status](docs/04_vertex_mission_status.md).
+
+
+## Dashboard and recording evidence
+
+The Raspberry Pi web dashboard currently exposes:
+
+- D455 RGB stream at 640×480 with YOLOv8n + ByteTrack
+- Velodyne Puck LITE visualization and start/stop control
+- Vehicle localization, approval, orbit-flight, follow, return, and hold controls
+- RGB, depth, LiDAR, and drone-attitude recording to MCAP
+
+Several recordings were visible on the dashboard on 2026-12-24, including a 6:30 session with 5,499 color frames, 5,367 depth frames, 3,733 LiDAR frames, and drone-attitude data. Details and evidence boundaries are documented in [docs/04_vertex_mission_status.md](docs/04_vertex_mission_status.md).
+
+> The dashboard observation confirms the integrated UI and recording outputs. It does not by itself prove the internal coordinate-transformation algorithm or every flight-control branch; those require source-code and flight-log review.
