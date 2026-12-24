@@ -8,19 +8,19 @@ Vertex 프로젝트의 사진과 영상 자료를 한 곳에서 관리하기 위
 
 | File | Used in | Purpose |
 |---|---|---|
-| [01_px4_fmu_out_topics.png](../images/01_px4_fmu_out_topics.png) | README | PX4 /fmu/out topic 확인 |
-| [02_custom_ros2_px4_subscriber.png](../images/02_custom_ros2_px4_subscriber.png) | README, 02 문서 | Custom ROS 2 subscriber 실행 결과 |
-| [03_trajectory_setpoint_endpoint.png](../images/03_trajectory_setpoint_endpoint.png) | README, 03 문서 | Offboard DDS endpoint 확인 |
-| [04_realsense_d455_depth_hz.png](../images/04_realsense_d455_depth_hz.png) | README | RealSense D455 depth stream 확인 |
+| [01_px4_fmu_out_topics.png](../images/screenshots/01_px4_fmu_out_topics.png) | README | PX4 /fmu/out topic 확인 |
+| [02_custom_ros2_px4_subscriber.png](../images/screenshots/02_custom_ros2_px4_subscriber.png) | README, 02 문서 | Custom ROS 2 subscriber 실행 결과 |
+| [03_trajectory_setpoint_endpoint.png](../images/screenshots/03_trajectory_setpoint_endpoint.png) | README, 03 문서 | Offboard DDS endpoint 확인 |
+| [04_realsense_d455_depth_hz.png](../images/screenshots/04_realsense_d455_depth_hz.png) | README | RealSense D455 depth stream 확인 |
 
 ### Hardware photographs
 
 | File | Used in | Purpose |
 |---|---|---|
-| [05_drone_overview.jpg](../images/05_drone_overview.jpg) | 현재 README 직접 사용 없음 | 기존 기체 전체 사진 |
-| [06_companion_computer_setup.jpg](../images/06_companion_computer_setup.jpg) | README | Raspberry Pi 5와 Pixhawk 연결 구성 |
-| [07_sensor_payload.jpg](../images/07_sensor_payload.jpg) | README | D455와 Velodyne 센서 payload |
-| [20261224_140837.jpg](../images/20261224_140837.jpg) | README 메인 이미지 | 2026-12-24 촬영 최신 기체 전체 사진 |
+| [05_drone_overview.jpg](../images/hardware/05_drone_overview.jpg) | 현재 README 직접 사용 없음 | 기존 기체 전체 사진 |
+| [06_companion_computer_setup.jpg](../images/hardware/06_companion_computer_setup.jpg) | README | Raspberry Pi 5와 Pixhawk 연결 구성 |
+| [07_sensor_payload.jpg](../images/hardware/07_sensor_payload.jpg) | README | D455와 Velodyne 센서 payload |
+| [20261224_140837.jpg](../images/hero/vertex_overview.jpg) | README 메인 이미지 | 2026-12-24 촬영 최신 기체 전체 사진 |
 
 ## Video status
 
