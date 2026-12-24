@@ -5,7 +5,7 @@ A research hexacopter integrating autonomous mission flight, human-in-the-loop v
 Pixhawk 5X와 Raspberry Pi 5를 기반으로 ROS 2 환경에서 자율비행 기능을 개발하는 프로젝트입니다.
 
 <p align="center">
-  <img src="images/05_drone_overview.jpg" width="700" alt="Autonomous drone platform">
+  <img src="images/20261224_140837.jpg" width="700" alt="Autonomous drone platform">
 </p>
 
 Vertex는 UBICOMP Lab의 연구용 12S 헥사 드론 프로젝트입니다. 사전 설정 경로를 비행하며 차량을 탐지하고, 운영자의 승인에 따라 차량 중심 원형비행과 멀티센서 데이터 수집을 수행합니다.
