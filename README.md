@@ -5,7 +5,7 @@ A research hexacopter integrating autonomous mission flight, human-in-the-loop v
 Pixhawk 5X와 Raspberry Pi 5를 기반으로 ROS 2 환경에서 자율비행 기능을 개발하는 프로젝트입니다.
 
 <p align="center">
-  <img src="images/20261224_140837.jpg" width="700" alt="Autonomous drone platform">
+  <img src="images/hero/vertex_overview.jpg" width="700" alt="Autonomous drone platform">
 </p>
 
 Vertex는 UBICOMP Lab의 연구용 12S 헥사 드론 프로젝트입니다. 사전 설정 경로를 비행하며 차량을 탐지하고, 운영자의 승인에 따라 차량 중심 원형비행과 멀티센서 데이터 수집을 수행합니다.
@@ -62,7 +62,7 @@ Raspberry Pi 5
 Raspberry Pi 5를 companion computer로 사용하고 Pixhawk 5X의 TELEM2와 USB-to-TTL을 통해 연결했습니다.
 
 <p align="center">
-  <img src="images/06_companion_computer_setup.jpg" width="600" alt="Raspberry Pi 5 and Pixhawk setup">
+  <img src="images/hardware/06_companion_computer_setup.jpg" width="600" alt="Raspberry Pi 5 and Pixhawk setup">
 </p>
 
 ### Sensor Payload
@@ -70,7 +70,7 @@ Raspberry Pi 5를 companion computer로 사용하고 Pixhawk 5X의 TELEM2와 USB
 카메라와 LiDAR를 포함한 센서 payload를 기체 하부에 구성해 VIO, 장애물 회피, 객체 추적 기반 자율비행으로 확장하고 있습니다.
 
 <p align="center">
-  <img src="images/07_sensor_payload.jpg" width="600" alt="Drone sensor payload">
+  <img src="images/hardware/07_sensor_payload.jpg" width="600" alt="Drone sensor payload">
 </p>
 
 ## Software
@@ -125,25 +125,25 @@ Raspberry Pi 5를 companion computer로 사용하고 Pixhawk 5X의 TELEM2와 USB
 
 ROS 2에서 PX4의 `/fmu/out` 토픽이 정상적으로 생성되는 것을 확인했습니다.
 
-![PX4 FMU out topics](images/01_px4_fmu_out_topics.png)
+![PX4 FMU out topics](images/screenshots/01_px4_fmu_out_topics.png)
 
 ### Custom PX4 Subscriber
 
 직접 작성한 ROS 2 subscriber에서 attitude, local position, vehicle status를 실시간으로 수신했습니다.
 
-![Custom ROS 2 PX4 subscriber](images/02_custom_ros2_px4_subscriber.png)
+![Custom ROS 2 PX4 subscriber](images/screenshots/02_custom_ros2_px4_subscriber.png)
 
 ### Offboard Message Endpoint
 
 `/fmu/in/trajectory_setpoint`에서 ROS 2 publisher와 PX4 DDS subscriber endpoint가 모두 생성된 것을 확인했습니다.
 
-![Trajectory setpoint endpoint](images/03_trajectory_setpoint_endpoint.png)
+![Trajectory setpoint endpoint](images/screenshots/03_trajectory_setpoint_endpoint.png)
 
 ### RealSense D455 Depth Stream
 
 D455 depth topic이 약 28 Hz로 지속적으로 publish되는 것을 확인했습니다.
 
-![RealSense D455 depth stream](images/04_realsense_d455_depth_hz.png)
+![RealSense D455 depth stream](images/screenshots/04_realsense_d455_depth_hz.png)
 
 ## Media
 
