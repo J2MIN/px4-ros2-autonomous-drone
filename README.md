@@ -1,6 +1,6 @@
-# PX4 + ROS 2 Autonomous Drone
+# Vertex | PX4 + ROS 2 Autonomous Drone
 
-PX4 and ROS 2 based autonomous drone development using Pixhawk 5X and Raspberry Pi 5.
+A research hexacopter integrating autonomous mission flight, human-in-the-loop vehicle inspection, and LiDAR/RGB-D data acquisition using PX4 and ROS 2.
 
 Pixhawk 5X와 Raspberry Pi 5를 기반으로 ROS 2 환경에서 자율비행 기능을 개발하는 프로젝트입니다.
 
@@ -8,7 +8,21 @@ Pixhawk 5X와 Raspberry Pi 5를 기반으로 ROS 2 환경에서 자율비행 기
   <img src="images/05_drone_overview.jpg" width="700" alt="Autonomous drone platform">
 </p>
 
-현재 Pixhawk와 Raspberry Pi 사이의 UART 통신, uXRCE-DDS 연결, ROS 2에서 PX4 상태 데이터 수신, custom ROS 2 subscriber, Offboard 제어 메시지 publish 경로까지 검증했습니다. Intel RealSense D455의 ROS 2 depth stream도 확인했으며, Velodyne LiDAR는 기존 설정을 복구해 재검증하는 단계입니다.
+Vertex는 UBICOMP Lab의 연구용 12S 헥사 드론 프로젝트입니다. 사전 설정 경로를 비행하며 차량을 탐지하고, 운영자의 승인에 따라 차량 중심 원형비행과 멀티센서 데이터 수집을 수행합니다.
+
+## Current Mission Workflow
+
+```mermaid
+flowchart TD
+    A[Autonomous mission flight] --> B[Vehicle detection]
+    B --> C[Dashboard approval request]
+    C --> D[Operator approval]
+    D --> E[Target coordinate estimation]
+    E --> F[Target-centric orbit flight]
+    F --> G[LiDAR and RGB-D data acquisition]
+```
+
+운영자의 승인이 차량 중심 비행으로 전환하기 위한 조건입니다. 좌표 계산 알고리즘과 비행 제어 인터페이스의 상세 구현은 소스코드 검토 후 문서화할 예정입니다.
 
 ## System Architecture
 
@@ -81,13 +95,19 @@ Raspberry Pi 5를 companion computer로 사용하고 Pixhawk 5X의 TELEM2와 USB
 - [x] TrajectorySetpoint publish
 - [x] ROS 2 → PX4 DDS endpoint 확인
 - [x] RealSense D455 ROS 2 depth stream 확인
-- [ ] Velodyne LiDAR 기존 설정 복구 및 ROS 2 재검증
-- [ ] 실제 Offboard mode 전환 및 비행 제어
+- [x] Velodyne VLP-16 ROS 2 데이터 수신 재검증
+- [x] 자동 경로비행 및 차량 탐지 구현
+- [x] 웹 대시보드 승인 요청 및 처리 구현
+- [x] 차량 좌표 계산 및 차량 중심 원형비행 구현
+- [x] LiDAR 및 D455 데이터 수집 구현
+- [x] 웹 대시보드 systemd 자동 실행 설정
+- [ ] 전체 시나리오 실기체 검증 결과 및 비행 로그 정리
+- [ ] YOLO와 PointCloud 동시 처리 성능 최적화
 - [ ] VIO 기반 위치 추정
 - [ ] 장애물 회피
-- [ ] 카메라 기반 객체 추적
+- [ ] 객체 추적 성능 및 적용 범위 검증
 
-> 현재 Offboard 단계는 ROS 2에서 제어 메시지를 publish하고 PX4 측 DDS subscriber endpoint가 생성되는 것까지 검증한 상태입니다. 실제 Arm, Offboard mode 전환 및 비행은 아직 수행하지 않았습니다.
+> 2026-12-24 기준 최신 기능 구현 현황은 개발자 보고에 근거합니다. 전체 통합 시나리오의 실기체 검증 범위와 제어 방식은 아직 별도 로그 및 코드 검토가 필요합니다. 기존 Offboard 메시지 경로 검증 기록은 아래 기술 문서에 보존합니다.
 
 ## Development Log
 
@@ -125,4 +145,6 @@ D455 depth topic이 약 28 Hz로 지속적으로 publish되는 것을 확인했�
 
 ## Goal
 
-ROS 2에서 카메라와 LiDAR 데이터를 처리하고, PX4 Offboard Control과 결합하여 장애물 회피 및 객체 추적 기반 자율비행 기능을 구현하는 것을 목표로 합니다.
+운영자 승인 기반의 차량 중심 자율비행 및 멀티센서 데이터 수집 시스템을 검증하고, 센서 동시 처리 성능과 비행 안정성을 개선하는 것을 목표로 합니다.
+
+최신 개발 기록: [Vertex development status](docs/04_vertex_mission_status.md).
