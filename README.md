@@ -101,7 +101,8 @@ Raspberry Pi 5를 companion computer로 사용하고 Pixhawk 5X의 TELEM2와 USB
 - [x] 차량 좌표 계산 및 차량 중심 원형비행 구현
 - [x] LiDAR 및 D455 데이터 수집 구현
 - [x] 웹 대시보드 systemd 자동 실행 설정
-- [ ] 전체 시나리오 실기체 검증 결과 및 비행 로그 정리
+- [x] 1차 차량 중심 원형비행 실기체 검증
+- [ ] 전체 시나리오 반복 검증 결과 및 비행 로그 정리
 - [ ] YOLO와 PointCloud 동시 처리 성능 최적화
 - [ ] VIO 기반 위치 추정
 - [ ] 장애물 회피
@@ -144,6 +145,11 @@ ROS 2에서 PX4의 `/fmu/out` 토픽이 정상적으로 생성되는 것을 확�
 D455 depth topic이 약 28 Hz로 지속적으로 publish되는 것을 확인했습니다.
 
 ![RealSense D455 depth stream](images/screenshots/04_realsense_d455_depth_hz.png)
+
+
+### First field validation
+
+2026-12-24 차량 중심 1차 원형비행을 실기체에서 완료했습니다. 승인 시점을 0초로 기준으로 약 69초 동안 원형비행을 수행했고, 짐벌은 정면·수평(0°)으로 유지했습니다. 상세한 검증 범위와 미완료 정량 지표는 [Vertex mission status](docs/04_vertex_mission_status.md)에 정리했습니다.
 
 ## Media
 
