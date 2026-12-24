@@ -116,6 +116,8 @@ Raspberry Pi 5를 companion computer로 사용하고 Pixhawk 5X의 TELEM2와 USB
 - [01. Pixhawk 5X와 Raspberry Pi 5 ROS 2 연결](docs/01_px4_rpi_ros2_setup.md)
 - [02. Custom ROS 2 PX4 Subscriber](docs/02_ros2_px4_subscriber.md)
 - [03. Offboard Message Path Test](docs/03_offboard_message_test.md)
+- [04. Vertex Mission Development Status](docs/04_vertex_mission_status.md)
+- [05. Media Index](docs/05_media_index.md)
 
 ## Result Screenshots
 
@@ -142,6 +144,10 @@ ROS 2에서 PX4의 `/fmu/out` 토픽이 정상적으로 생성되는 것을 확�
 D455 depth topic이 약 28 Hz로 지속적으로 publish되는 것을 확인했습니다.
 
 ![RealSense D455 depth stream](images/04_realsense_d455_depth_hz.png)
+
+## Media
+
+사진과 영상 자료 목록은 [Media Index](docs/05_media_index.md)에서 관리합니다. 현재 저장소에는 기술 검증 스크린샷과 기체 사진이 포함되어 있으며, 영상 원본과 MCAP 녹화는 별도 저장을 전제로 합니다.
 
 ## Goal
 
