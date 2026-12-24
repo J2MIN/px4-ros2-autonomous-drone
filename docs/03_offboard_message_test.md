@@ -8,7 +8,7 @@ ROS 2에서 생성한 Offboard 제어 메시지가 PX4 방향으로 전달될 �
 
 ## 2. Test Node
 
-`px4_ros2_interface` package에 `offboard_test` node를 작성했다.
+`px4_ros2_interface` package에 `offboard_test` node를 작성했다. 소스코드: [`offboard_test.py`](../src/px4_ros2_interface/px4_ros2_interface/offboard_test.py)
 
 이 노드는 다음 토픽을 publish한다.
 

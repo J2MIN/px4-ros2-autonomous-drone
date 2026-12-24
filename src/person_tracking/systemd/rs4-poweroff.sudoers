@@ -1,0 +1,2 @@
+# 웹 화면의 「전원 끄기」 버튼용: ubicomp 계정이 비밀번호 없이 "systemctl poweroff" 하나만 실행 가능
+ubicomp ALL=(root) NOPASSWD: /usr/bin/systemctl poweroff

@@ -1,0 +1,20 @@
+# 템플릿: install-bridge.sh가 @USER@, @HOME@, @TRACKING@ 을 실제 값으로 바꿔 설치합니다.
+# MAVLink 짐벌 브리지(PX4 ↔ RS4) - 부팅 시 자동 실행. CAN과 UART가 준비된 뒤 시작
+[Unit]
+Description=onAI-Gimbal MAVLink gimbal bridge (PX4 <-> DJI RS4)
+After=network-online.target sys-subsystem-net-devices-can0.device
+Wants=sys-subsystem-net-devices-can0.device
+
+[Service]
+Type=simple
+User=@USER@
+WorkingDirectory=@TRACKING@
+ExecStartPre=/usr/bin/mkdir -p @HOME@/runlogs
+ExecStart=@TRACKING@/start-bridge.sh
+Restart=always
+RestartSec=3
+StandardOutput=append:@HOME@/runlogs/bridge.log
+StandardError=append:@HOME@/runlogs/bridge.log
+
+[Install]
+WantedBy=multi-user.target

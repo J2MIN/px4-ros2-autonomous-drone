@@ -22,7 +22,7 @@ flowchart TD
     F --> G[LiDAR and RGB-D data acquisition]
 ```
 
-운영자의 승인이 차량 중심 비행으로 전환하기 위한 조건입니다. 좌표 계산 알고리즘과 비행 제어 인터페이스의 상세 구현은 소스코드 검토 후 문서화할 예정입니다.
+운영자의 승인이 차량 중심 비행으로 전환하기 위한 조건입니다. 좌표 계산과 PX4 명령 전달 경로는 [Source Code](docs/06_source_code.md)에 소스코드 기준으로 정리했습니다. 실기체 정확도는 아직 검증되지 않았습니다.
 
 ## System Architecture
 
@@ -82,6 +82,16 @@ Raspberry Pi 5를 companion computer로 사용하고 Pixhawk 5X의 TELEM2와 USB
 - Python
 - C++
 
+## Source Code
+
+Raspberry Pi에서 사용하는 코드의 공개용 사본입니다. 구조, 제외 항목, 비행 전 주의점은 [Source Code 문서](docs/06_source_code.md)에 있습니다.
+
+- [`src/person_tracking/`](src/person_tracking): 차량 탐지, 짐벌 제어, 웹 대시보드, 미션, 녹화
+- [`src/px4_ros2_interface/`](src/px4_ros2_interface): PX4 subscriber와 Offboard 메시지 시험
+- [`src/velodyne/`](src/velodyne): Velodyne 실행 스크립트와 설정
+
+> 웹 대시보드에는 인증이 없습니다. 운영자만 접속하는 분리된 네트워크에서만 사용하세요.
+
 ## Progress
 
 - [x] Pixhawk TELEM2와 Raspberry Pi UART 연결
@@ -108,7 +118,7 @@ Raspberry Pi 5를 companion computer로 사용하고 Pixhawk 5X의 TELEM2와 USB
 - [ ] 장애물 회피
 - [ ] 객체 추적 성능 및 적용 범위 검증
 
-> 2026-12-24 기준 최신 기능 구현 현황은 개발자 보고에 근거합니다. 전체 통합 시나리오의 실기체 검증 범위와 제어 방식은 아직 별도 로그 및 코드 검토가 필요합니다. 기존 Offboard 메시지 경로 검증 기록은 아래 기술 문서에 보존합니다.
+> 2026-12-24 기준 최신 기능 구현 현황은 개발자 보고에 근거합니다. 제어 방식은 [소스코드](docs/06_source_code.md)로 확인했으며, 전체 통합 시나리오의 실기체 검증 범위는 아직 별도 로그 검토가 필요합니다. 기존 Offboard 메시지 경로 검증 기록은 아래 기술 문서에 보존합니다.
 
 ## Development Log
 
@@ -119,6 +129,7 @@ Raspberry Pi 5를 companion computer로 사용하고 Pixhawk 5X의 TELEM2와 USB
 - [03. Offboard Message Path Test](docs/03_offboard_message_test.md)
 - [04. Vertex Mission Development Status](docs/04_vertex_mission_status.md)
 - [05. Media Index](docs/05_media_index.md)
+- [06. Source Code](docs/06_source_code.md)
 
 ## Result Screenshots
 
@@ -173,4 +184,4 @@ The Raspberry Pi web dashboard currently exposes:
 
 Several recordings were visible on the dashboard on 2026-12-24, including a 6:30 session with 5,499 color frames, 5,367 depth frames, 3,733 LiDAR frames, and drone-attitude data. Details and evidence boundaries are documented in [docs/04_vertex_mission_status.md](docs/04_vertex_mission_status.md).
 
-> The dashboard observation confirms the integrated UI and recording outputs. It does not by itself prove the internal coordinate-transformation algorithm or every flight-control branch; those require source-code and flight-log review.
+> The dashboard observation confirms the integrated UI and recording outputs. It does not by itself prove the internal coordinate-transformation algorithm or every flight-control branch. The source-level behavior is documented in [docs/06_source_code.md](docs/06_source_code.md); its accuracy in flight still requires flight-log review.

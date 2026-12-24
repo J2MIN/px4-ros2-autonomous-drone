@@ -29,9 +29,8 @@ Vertex는 UBICOMP Lab의 연구용 12S 헥사 드론 프로젝트다. PX4와 ROS
 
 ## Dashboard-observed state (2026-12-24)
 
-실행 중인 http://192.168.0.37:8080/ 화면에서 다음 상태를 확인했다.
+실행 중인 `http://<RASPBERRY_PI_IP>:8080/` 화면에서 다음 상태를 확인했다.
 
-- Raspberry Pi 호스트명: ubicomp-desktop
 - CPU: 1%
 - 1분 평균 부하: 0.18 / 4코어
 - 온도: 48.5 °C
@@ -39,7 +38,7 @@ Vertex는 UBICOMP Lab의 연구용 12S 헥사 드론 프로젝트다. PX4와 ROS
 - 현재 PX4: 연결 안 됨 (당시 Pixhawk 전원 미인가 상태)
 - D455 영상 패널: RGB 640 × 480, YOLOv8n + ByteTrack
 - Velodyne 패널: Velodyne Puck LITE
-- 당시 라이다 표시: 라이다 데이터 없음, 화면에서 lidar/start-velodyne.sh 실행 여부를 안내
+- 당시 라이다 표시: 라이다 데이터 없음, 화면에서 lidar/start-velodyne.sh 실행 여부를 안내 (실제 경로는 `~/velodyne/start-velodyne.sh`, 사본은 [`src/velodyne/`](../src/velodyne))
 - 차량 좌표 계산, 원형 비행, 발견 시 정지, 짐벌 제어, 차량 추적 기능이 별도 스위치로 구성됨
 - 원형 비행 설정: 반경 5~20 m, 속도 0.5~3 m/s, 바퀴 수 1~3, 시계/반시계 방향, 비행 높이 설정
 - 차량 미션 패널: 차량 좌표, 수평 거리, 좌표 퍼짐/표본, 차량 속도, 드론 높이와 승인·복귀·Hold 상태를 표시
@@ -83,8 +82,8 @@ Vertex는 UBICOMP Lab의 연구용 12S 헥사 드론 프로젝트다. PX4와 ROS
 
 ### Verification still required
 
-- 실제 소스코드 기준 좌표 계산 알고리즘과 좌표계 변환식
-- 승인 버튼 이후 PX4 명령 전달 경로
+- 차량 좌표 계산의 실제 오차 (알고리즘과 좌표계는 [소스코드로 확인](06_source_code.md#4-차량-좌표-계산-소스코드로-확인))
+- 승인 이후 PX4 명령의 비행 로그 대조 (전달 경로는 [소스코드로 확인](06_source_code.md#5-승인-이후-px4-명령-전달-경로-소스코드로-확인))
 - 원형비행 궤적 오차와 고도 유지 오차
 - 센서 간 시간 동기화와 데이터 누락 여부
 - 전체 임무의 실기체 반복 검증 및 비행 로그 정리
@@ -94,7 +93,7 @@ Vertex는 UBICOMP Lab의 연구용 12S 헥사 드론 프로젝트다. PX4와 ROS
 
 ## Evidence scope
 
-이 문서는 사용자가 제공한 구현 현황과 2026-12-24 웹 대시보드 화면에서 직접 관찰한 상태·녹화 목록을 구분해 기록한다. 이번 작업에서는 Codex 실행 환경의 네트워크 제한으로 Raspberry Pi의 SSH 터미널과 원격 소스 파일을 직접 읽지 못했다. 따라서 좌표 계산과 비행 제어의 세부 알고리즘은 소스코드 검토 전까지 확정하지 않는다.
+이 문서는 사용자가 제공한 구현 현황과 2026-12-24 웹 대시보드 화면에서 직접 관찰한 상태·녹화 목록을 구분해 기록한다. 좌표 계산과 비행 제어 경로는 이후 Raspberry Pi에서 복사한 소스코드로 확인해 [06. Source Code](06_source_code.md)에 정리했다. 실기체 정확도는 비행 로그 검토 전까지 확정하지 않는다.
 
 
 ## Field validation: first target-centric orbit

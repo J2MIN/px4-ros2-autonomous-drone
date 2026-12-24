@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.bak*
+*.log
+models/*.pt
+*.tlog
+*.ulg
+mission_pin.txt
+measurements.json
+recordings/
+orbit_settings.json*
+exports/
