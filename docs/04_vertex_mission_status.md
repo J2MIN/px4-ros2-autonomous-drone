@@ -10,9 +10,9 @@ Vertex는 UBICOMP Lab의 연구용 12S 헥사 드론 프로젝트다. PX4와 ROS
 
 1. 사전 설정 경로 자동 비행
 2. 비행 중 차량 탐지
-3. 웹 대시보드에 승인 버튼 표시
-4. 운영자 승인 후 차량 좌표 계산
-5. 차량 좌표를 중심으로 원형비행
+3. 차량 좌표 계산
+4. 웹 대시보드에 승인 버튼 표시
+5. 운영자 승인 후 차량 좌표를 중심으로 원형비행
 6. 원형비행 중 Velodyne LiDAR와 Intel RealSense D455 데이터 수집
 
 운영자 승인을 차량 중심 비행으로 전환하는 게이트로 사용한다. 대시보드에는 원형 비행 승인, 따라가기 승인, 무시, 임무 복귀, 드론 정지(Hold) 제어가 노출되어 있다.
@@ -20,7 +20,7 @@ Vertex는 UBICOMP Lab의 연구용 12S 헥사 드론 프로젝트다. PX4와 ROS
 ## Platform
 
 - 연구용 12S 헥사 드론 Vertex
-- Pixhawk 5X / PX4
+- Pixhawk 6X / PX4
 - Raspberry Pi 5 / Ubuntu 24.04 / ROS 2 Jazzy
 - Micro XRCE-DDS / UART
 - Intel RealSense D455
@@ -29,7 +29,7 @@ Vertex는 UBICOMP Lab의 연구용 12S 헥사 드론 프로젝트다. PX4와 ROS
 
 ## Dashboard-observed state (2026-12-24)
 
-실행 중인 http://192.168.0.37:8080/ 화면에서 다음 상태를 확인했다.
+실행 중인 웹 대시보드 화면에서 다음 상태를 확인했다.
 
 - Raspberry Pi 호스트명: ubicomp-desktop
 - CPU: 1%

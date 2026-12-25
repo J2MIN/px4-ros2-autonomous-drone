@@ -1,0 +1,20 @@
+# GPIO 버튼(GPIO17 = 물리 핀 11, GND = 핀 9)으로 자동 추적 시작/중지 - 부팅 시 자동 실행
+[Unit]
+Description=RS4 person tracking GPIO button
+After=multi-user.target
+
+[Service]
+Type=simple
+User=@USER@
+WorkingDirectory=@TRACKING@
+ExecStartPre=/usr/bin/mkdir -p @HOME@/runlogs
+ExecStart=/usr/bin/python3 -u @TRACKING@/gpio_button.py
+Restart=always
+RestartSec=3
+# 버튼으로 띄운 카메라·추적기·웹 화면은 이 서비스가 재시작돼도 계속 실행
+KillMode=process
+StandardOutput=append:@HOME@/runlogs/button.log
+StandardError=append:@HOME@/runlogs/button.log
+
+[Install]
+WantedBy=multi-user.target

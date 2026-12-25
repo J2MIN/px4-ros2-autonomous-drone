@@ -1,176 +1,131 @@
 # Vertex | PX4 + ROS 2 Autonomous Drone
 
-A research hexacopter integrating autonomous mission flight, human-in-the-loop vehicle inspection, and LiDAR/RGB-D data acquisition using PX4 and ROS 2.
+A 12S research hexacopter, built from individual parts, that detects a vehicle in flight, computes its ground coordinates, and orbits it after an operator approves, while recording LiDAR and RGB-D data.
 
-Pixhawk 5X와 Raspberry Pi 5를 기반으로 ROS 2 환경에서 자율비행 기능을 개발하는 프로젝트입니다.
+임무 비행 중 차량을 찾아 지면 좌표를 계산하고, 사람이 승인하면 그 차량을 중심으로 원형비행하며 LiDAR·RGB-D 데이터를 기록하는 연구용 헥사콥터입니다. UBICOMP Lab 연구 프로젝트입니다.
+
+**담당: 기체 제작부터 소프트웨어까지 전 과정 총괄.** 부품 단위 조립, 센서와 companion computer 통합, 자율비행 소프트웨어 개발, 실기체 비행 검증을 맡았습니다. 가져다 쓴 코드는 [외부 코드와 출처](#외부-코드와-출처)에 밝혔습니다.
 
 <p align="center">
-  <img src="images/hero/vertex_overview.jpg" width="700" alt="Autonomous drone platform">
+  <img src="images/hero/vertex_overview.jpg" width="640" alt="Vertex hexacopter with gimbal-mounted LiDAR and RealSense camera">
 </p>
 
-Vertex는 UBICOMP Lab의 연구용 12S 헥사 드론 프로젝트입니다. 사전 설정 경로를 비행하며 차량을 탐지하고, 운영자의 승인에 따라 차량 중심 원형비행과 멀티센서 데이터 수집을 수행합니다.
+## 실기체 비행 결과
 
-## Current Mission Workflow
+2026-12-24, 승인부터 차량 중심 원형비행까지 실기체에서 처음 완료했습니다. 승인 후 약 69초 동안 원형비행을 유지했습니다. 51초 무렵 차량이 화면 가장자리로 크게 벗어난 한계도 확인했습니다. 궤적·고도·좌표 오차는 아직 정량화하지 않았습니다. ([비행 기록](docs/06_field_validation.md))
+
+## 동작 흐름
 
 ```mermaid
-flowchart TD
-    A[Autonomous mission flight] --> B[Vehicle detection]
-    B --> C[Dashboard approval request]
-    C --> D[Operator approval]
-    D --> E[Target coordinate estimation]
-    E --> F[Target-centric orbit flight]
-    F --> G[LiDAR and RGB-D data acquisition]
+flowchart LR
+    A[PX4 Mission 비행] --> B[YOLOv8n + ByteTrack<br/>차량 탐지]
+    B --> C[지면 좌표 계산]
+    C --> D[Hold로 정지<br/>승인 대기]
+    D -->|웹 또는 조종기 승인| E[PX4 Orbit]
+    D -->|무시| A
+    E -->|설정한 바퀴 수 완료| A
 ```
 
-운영자의 승인이 차량 중심 비행으로 전환하기 위한 조건입니다. 좌표 계산 알고리즘과 비행 제어 인터페이스의 상세 구현은 소스코드 검토 후 문서화할 예정입니다.
+드론에 비행 명령을 보내는 노드는 `target_mission` 하나입니다. 기본 실행은 좌표만 계산하며, `enable_commands:=true`로 실행하거나 대시보드에서 원형 비행을 켜야 명령을 보냅니다.
 
-## System Architecture
+## 시스템 구성
+
+```mermaid
+flowchart TB
+    CAM[RealSense D455] --> TRK[node.py<br/>탐지·추적]
+    TRK <-->|CAN| GIM[DJI RS4 gimbal]
+    TRK -->|tracks, gimbal pose| MIS[target_mission.py<br/>좌표 계산·임무 상태 기계]
+    MIS <-->|uXRCE-DDS| PX4[Pixhawk / PX4]
+    WEB[web_server.py<br/>대시보드] <-->|상태·승인| MIS
+    LID[Velodyne VLP-16] --> WEB
+    LID --> REC[recorder.py<br/>MCAP 녹화]
+    CAM --> REC
+    PX4 --> REC
+```
+
+| 구분 | 구성 |
+|---|---|
+| Flight controller | Pixhawk 6X, PX4 |
+| Companion computer | Raspberry Pi 5, Ubuntu 24.04, ROS 2 Jazzy |
+| Sensors | Intel RealSense D455, Velodyne VLP-16 (Puck LITE) |
+| Gimbal | DJI RS4 (CAN) |
+| Vision | YOLOv8n (NCNN, 320×320), ByteTrack |
+
+<p align="center">
+  <img src="images/hardware/06_companion_computer_setup.jpg" width="320" alt="Raspberry Pi 5 connected to the flight controller">
+  <img src="images/hardware/07_sensor_payload.jpg" width="320" alt="LiDAR and depth camera on the gimbal">
+</p>
+
+## 핵심 구현
+
+### 픽셀에서 차량 좌표까지 — [`geolocate.py`](person_tracking/rs4_person_tracker/geolocate.py)
+
+- 렌즈 왜곡을 보정한 픽셀 방향을 짐벌·기체 자세로 회전해 지면과 만나는 점을 구합니다.
+- 드론 위치와 짐벌 각도를 **영상 촬영 시각으로 보간**해 센서 간 시차를 줄입니다.
+- 표본 20개 이상, 퍼짐 2 m 이하일 때만 후보로 확정합니다. 하향각 25° 미만은 계산하지 않습니다.
+- 움직이는 차량은 등속 Kalman filter로 위치와 속도를 추정합니다.
+
+### 임무 상태 기계와 안전 조건 — [`target_mission.py`](person_tracking/rs4_person_tracker/target_mission.py)
+
+- 승인 전에 GPS, 위치·방향 추정, 조종기 연결, 배터리(40% 이상), 높이(4~20 m), 차량까지의 거리(60 m 이내) 등을 검사합니다.
+- 조종사가 비행 모드를 바꾸면 임무를 중단하고 더는 명령을 보내지 않습니다.
+- 페일세이프, 명령 거부, 진입 시간 초과, 임무 복귀 실패를 각각 처리합니다.
+- 판단 로직을 ROS와 분리해 드론 없이 테스트할 수 있습니다.
+
+### 웹 대시보드 — [`web_server.py`](person_tracking/web_server.py), [`index.html`](person_tracking/web/index.html)
+
+실시간 영상, LiDAR 점군, 기체 상태, 승인·정지·임무 복귀, 센서 녹화를 한 화면에서 다룹니다. 점군은 화면이 요청할 때만 구독해 부하를 줄입니다.
+
+### LiDAR 메시지 유실 해결 — [`fastdds-lidar.xml`](velodyne/fastdds-lidar.xml)
+
+한 바퀴 점군(약 642 KB)이 Fast DDS 기본 공유 메모리(512 KB)보다 커서 버려지던 문제를 segment를 8 MB로 늘려 해결했습니다.
+
+## 테스트
+
+임무 규칙, 좌표 계산, 짐벌 제어 테스트는 ROS와 하드웨어 없이 실행됩니다.
+
+```bash
+cd person_tracking
+pip install numpy pytest
+python -m pytest tests --ignore=tests/test_failsafe.py
+```
+
+`test_failsafe.py`는 ROS 2, OpenCV, Ultralytics가 설치된 환경이 필요합니다. PX4 SITL 시나리오(정상 비행, 조종사 개입, 임무 노드 강제 종료 등)는 [`run_sitl.sh`](person_tracking/tools/run_sitl.sh)에 있습니다.
+
+## 저장소 구조
 
 ```text
-Pixhawk 5X
-    │
-    │ TELEM2 / UART
-    ▼
-USB-to-TTL
-    │
-    ▼
-Raspberry Pi 5
-    │
-    ├── Micro XRCE-DDS Agent
-    │
-    └── ROS 2 Jazzy
-          │
-          ├── px4_msgs
-          ├── px4_ros2_interface
-          │     ├── PX4 state subscriber
-          │     └── Offboard setpoint publisher
-          │
-          ├── Intel RealSense D455
-          └── Velodyne LiDAR
+person_tracking/       탐지·추적, 좌표 계산, 임무, 짐벌, 대시보드, 녹화
+  rs4_person_tracker/  핵심 ROS 2 노드와 알고리즘
+  tests/               단위 테스트
+  tools/               SITL 시나리오와 점검 도구
+px4_ros2_interface/    PX4 상태 수신과 Offboard 메시지 경로 시험
+velodyne/              VLP-16 실행 설정
+docs/                  개발 기록과 비행 기록
 ```
 
-## Hardware
+모델 가중치는 포함하지 않았습니다. `yolov8n.pt`를 `person_tracking/models/`에 두고 `export_model.py`로 NCNN 모델을 만듭니다. IP와 좌표는 예시 값이므로 환경에 맞게 바꿔야 합니다.
 
-- Pixhawk 5X
-- Raspberry Pi 5
-- USB-to-TTL adapter
-- Intel RealSense D455
-- Velodyne LiDAR
+## 현재 한계
 
-### Companion Computer & Flight Controller
+- 원형비행은 1차 실기체 검증 단계이며 반복 시험과 오차 측정이 남아 있습니다.
+- 움직이는 차량 따라가기(Offboard)는 시뮬레이션 전용으로 잠겨 있습니다.
+- YOLO와 동시에 실행하면 LiDAR 점군 처리량이 떨어집니다.
+- 대시보드에는 로그인이 없어 같은 네트워크의 누구나 조작할 수 있습니다. **신뢰할 수 있는 격리된 네트워크에서만 실행하세요.**
 
-Raspberry Pi 5를 companion computer로 사용하고 Pixhawk 5X의 TELEM2와 USB-to-TTL을 통해 연결했습니다.
+> **안전:** `start-flight.sh fly`와 `enable_commands:=true`는 실제 기체를 움직일 수 있습니다. 시동과 이륙은 조종사가 직접 합니다.
 
-<p align="center">
-  <img src="images/hardware/06_companion_computer_setup.jpg" width="600" alt="Raspberry Pi 5 and Pixhawk setup">
-</p>
+## 개발 기록
 
-### Sensor Payload
+1. [Pixhawk와 Raspberry Pi 5 ROS 2 연결](docs/01_px4_rpi_ros2_setup.md)
+2. [Custom ROS 2 PX4 subscriber](docs/02_ros2_px4_subscriber.md)
+3. [Offboard 메시지 경로 시험](docs/03_offboard_message_test.md)
+4. [Vertex 임무 개발 현황](docs/04_vertex_mission_status.md)
+5. [사진·영상 자료 목록](docs/05_media_index.md)
+6. [첫 원형비행 실기체 검증](docs/06_field_validation.md)
 
-카메라와 LiDAR를 포함한 센서 payload를 기체 하부에 구성해 VIO, 장애물 회피, 객체 추적 기반 자율비행으로 확장하고 있습니다.
+## 외부 코드와 출처
 
-<p align="center">
-  <img src="images/hardware/07_sensor_payload.jpg" width="600" alt="Drone sensor payload">
-</p>
-
-## Software
-
-- PX4
-- ROS 2 Jazzy
-- Micro XRCE-DDS
-- px4_msgs
-- Python
-- C++
-
-## Progress
-
-- [x] Pixhawk TELEM2와 Raspberry Pi UART 연결
-- [x] MAVLink 통신 확인
-- [x] uXRCE-DDS 통신 구성
-- [x] ROS 2에서 PX4 `/fmu/in`, `/fmu/out` 토픽 확인
-- [x] px4_msgs workspace 구성 및 PX4 데이터 수신
-- [x] custom ROS 2 subscriber 구현
-- [x] PX4 상태 데이터 실시간 수신
-- [x] OffboardControlMode publish
-- [x] TrajectorySetpoint publish
-- [x] ROS 2 → PX4 DDS endpoint 확인
-- [x] RealSense D455 ROS 2 depth stream 확인
-- [x] Velodyne VLP-16 ROS 2 데이터 수신 재검증
-- [x] 자동 경로비행 및 차량 탐지 구현
-- [x] 웹 대시보드 승인 요청 및 처리 구현
-- [x] 차량 좌표 계산 및 차량 중심 원형비행 구현
-- [x] LiDAR 및 D455 데이터 수집 구현
-- [x] 웹 대시보드 systemd 자동 실행 설정
-- [x] 1차 차량 중심 원형비행 실기체 검증
-- [ ] 전체 시나리오 반복 검증 결과 및 비행 로그 정리
-- [ ] YOLO와 PointCloud 동시 처리 성능 최적화
-- [ ] VIO 기반 위치 추정
-- [ ] 장애물 회피
-- [ ] 객체 추적 성능 및 적용 범위 검증
-
-> 2026-12-24 기준 최신 기능 구현 현황은 개발자 보고에 근거합니다. 전체 통합 시나리오의 실기체 검증 범위와 제어 방식은 아직 별도 로그 및 코드 검토가 필요합니다. 기존 Offboard 메시지 경로 검증 기록은 아래 기술 문서에 보존합니다.
-
-## Development Log
-
-개발 과정과 트러블슈팅 내용은 `docs/` 디렉터리에 정리하고 있습니다.
-
-- [01. Pixhawk 5X와 Raspberry Pi 5 ROS 2 연결](docs/01_px4_rpi_ros2_setup.md)
-- [02. Custom ROS 2 PX4 Subscriber](docs/02_ros2_px4_subscriber.md)
-- [03. Offboard Message Path Test](docs/03_offboard_message_test.md)
-- [04. Vertex Mission Development Status](docs/04_vertex_mission_status.md)
-- [05. Media Index](docs/05_media_index.md)
-
-## Result Screenshots
-
-### PX4 ROS 2 Topics
-
-ROS 2에서 PX4의 `/fmu/out` 토픽이 정상적으로 생성되는 것을 확인했습니다.
-
-![PX4 FMU out topics](images/screenshots/01_px4_fmu_out_topics.png)
-
-### Custom PX4 Subscriber
-
-직접 작성한 ROS 2 subscriber에서 attitude, local position, vehicle status를 실시간으로 수신했습니다.
-
-![Custom ROS 2 PX4 subscriber](images/screenshots/02_custom_ros2_px4_subscriber.png)
-
-### Offboard Message Endpoint
-
-`/fmu/in/trajectory_setpoint`에서 ROS 2 publisher와 PX4 DDS subscriber endpoint가 모두 생성된 것을 확인했습니다.
-
-![Trajectory setpoint endpoint](images/screenshots/03_trajectory_setpoint_endpoint.png)
-
-### RealSense D455 Depth Stream
-
-D455 depth topic이 약 28 Hz로 지속적으로 publish되는 것을 확인했습니다.
-
-![RealSense D455 depth stream](images/screenshots/04_realsense_d455_depth_hz.png)
-
-
-### First field validation
-
-2026-12-24 차량 중심 1차 원형비행을 실기체에서 완료했습니다. 승인 시점을 0초로 기준으로 약 69초 동안 원형비행을 수행했고, 짐벌은 정면·수평(0°)으로 유지했습니다. 상세한 검증 범위와 미완료 정량 지표는 [Vertex mission status](docs/04_vertex_mission_status.md)에 정리했습니다.
-
-## Media
-
-사진과 영상 자료 목록은 [Media Index](docs/05_media_index.md)에서 관리합니다. 현재 저장소에는 기술 검증 스크린샷과 기체 사진이 포함되어 있으며, 영상 원본과 MCAP 녹화는 별도 저장을 전제로 합니다.
-
-## Goal
-
-운영자 승인 기반의 차량 중심 자율비행 및 멀티센서 데이터 수집 시스템을 검증하고, 센서 동시 처리 성능과 비행 안정성을 개선하는 것을 목표로 합니다.
-
-최신 개발 기록: [Vertex development status](docs/04_vertex_mission_status.md).
-
-
-## Dashboard and recording evidence
-
-The Raspberry Pi web dashboard currently exposes:
-
-- D455 RGB stream at 640×480 with YOLOv8n + ByteTrack
-- Velodyne Puck LITE visualization and start/stop control
-- Vehicle localization, approval, orbit-flight, follow, return, and hold controls
-- RGB, depth, LiDAR, and drone-attitude recording to MCAP
-
-Several recordings were visible on the dashboard on 2026-12-24, including a 6:30 session with 5,499 color frames, 5,367 depth frames, 3,733 LiDAR frames, and drone-attitude data. Details and evidence boundaries are documented in [docs/04_vertex_mission_status.md](docs/04_vertex_mission_status.md).
-
-> The dashboard observation confirms the integrated UI and recording outputs. It does not by itself prove the internal coordinate-transformation algorithm or every flight-control branch; those require source-code and flight-log review.
+- DJI RS4 CAN 프로토콜: [ArduPilot mount-djirs2-driver.lua](https://github.com/ArduPilot/ardupilot/blob/master/libraries/AP_Scripting/drivers/mount-djirs2-driver.lua), [Jungoari/CAN-RS4](https://github.com/Jungoari/CAN-RS4). Jeongwon Choi가 Python으로 수정·확장한 코드를 바탕으로 했으며, 사용 허락을 확인하지 못해 `dji_protocol.py`는 이 저장소에 포함하지 않았습니다. 이 파일이 없으면 CAN 짐벌 제어는 동작하지 않습니다.
+- LiDAR launch 파일: Open Source Robotics Foundation의 기본 launch 파일을 수정했습니다.
+- 탐지·추적: [Ultralytics YOLOv8](https://github.com/ultralytics/ultralytics) (AGPL-3.0)

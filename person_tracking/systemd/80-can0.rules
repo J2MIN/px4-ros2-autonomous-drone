@@ -1,0 +1,2 @@
+# CAN 어댑터(can0)가 연결되면 1Mbps로 자동 활성화 (부팅 시, USB 재연결 시)
+ACTION=="add", SUBSYSTEM=="net", KERNEL=="can0", RUN+="/usr/sbin/ip link set can0 type can bitrate 1000000", RUN+="/usr/sbin/ip link set can0 up"

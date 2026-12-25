@@ -1,13 +1,13 @@
-# Pixhawk 5X와 Raspberry Pi 5 ROS 2 연결
+# Pixhawk 6X와 Raspberry Pi 5 ROS 2 연결
 
 ## 1. 목표
 
-Pixhawk 5X와 Raspberry Pi 5를 연결하고, ROS 2에서 PX4의 토픽을 송수신할 수 있는 환경을 구성했다.
+Pixhawk 6X와 Raspberry Pi 5를 연결하고, ROS 2에서 PX4의 토픽을 송수신할 수 있는 환경을 구성했다.
 
 최종 구성은 다음과 같다.
 
 ```text
-Pixhawk 5X
+Pixhawk 6X
     │
     │ TELEM2 / UART
     ▼
@@ -29,7 +29,7 @@ TELEM1은 기존 송수신기가 사용 중이기 때문에 Raspberry Pi 연결�
 
 ## 2. 하드웨어 연결
 
-Pixhawk 5X의 TELEM2 포트와 USB-to-TTL 어댑터를 연결했다.
+Pixhawk 6X의 TELEM2 포트와 USB-to-TTL 어댑터를 연결했다.
 
 연결 방식은 다음과 같다.
 
@@ -76,7 +76,7 @@ crw-rw---- 1 root dialout ...
 현재 사용자 계정이 `dialout` 그룹에 포함되어 있지 않아 다음 명령으로 추가했다.
 
 ```bash
-sudo usermod -aG dialout ubicomp
+sudo usermod -aG dialout $USER
 ```
 
 적용 후 SSH를 종료하고 다시 접속했다.
@@ -292,7 +292,7 @@ ros2 topic echo /fmu/out/vehicle_attitude
 
 현재까지 다음 항목을 완료했다.
 
-- Pixhawk 5X TELEM2와 Raspberry Pi 5 연결
+- Pixhawk 6X TELEM2와 Raspberry Pi 5 연결
 - USB-to-TTL 장치 인식
 - UART 통신 확인
 - MAVLink 통신 확인
