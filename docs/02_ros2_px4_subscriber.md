@@ -10,6 +10,8 @@ PX4의 상태 데이터를 `ros2 topic echo`로 확인하는 단계에서 더 �
 px4_ros2_interface
 ```
 
+소스코드: [`px4_subscriber.py`](../px4_ros2_interface/px4_ros2_interface/px4_subscriber.py)
+
 ## 2. 구독한 PX4 토픽
 
 subscriber node에서 다음 데이터를 수신하도록 구성했다.

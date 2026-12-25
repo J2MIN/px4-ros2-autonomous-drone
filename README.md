@@ -123,6 +123,7 @@ docs/                  개발 기록과 비행 기록
 4. [Vertex 임무 개발 현황](docs/04_vertex_mission_status.md)
 5. [사진·영상 자료 목록](docs/05_media_index.md)
 6. [첫 원형비행 실기체 검증](docs/06_field_validation.md)
+7. [소스코드 구조와 명령 전달 경로](docs/07_source_code.md)
 
 ## 외부 코드와 출처
 
